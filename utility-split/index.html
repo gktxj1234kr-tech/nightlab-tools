@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공과금 N빵 정산기 (고정비·거주일수·계량기 분할 + 카톡 정산표)</title>
+<meta name="description" content="룸메이트·커플·셰어하우스를 위한 공과금 N빵 정산기. 고정비 비율, 중도 입주 일할, 계량기 배분과 1원 단위 합계 보정, 카톡 복붙 문구까지 한 번에 만듭니다.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:title" content="공과금 N빵 정산기 (고정비·거주일수·계량기 분할)">
+<meta property="og:description" content="중도 입주 일할 계산, 방별 계량기 사용량 분배, 1원 단위 보정까지 넣어 카톡에 바로 붙일 정산표를 만들어 드립니다.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://gktxj1234kr-tech.github.io/nightlab-tools/utility-split/">
+<meta property="og:url" content="https://gktxj1234kr-tech.github.io/nightlab-tools/utility-split/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='700'%3EN%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "1원 단위가 안 맞을 때는 어떻게 처리되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "항목별로 반올림(또는 선택한 버림·올림)한 뒤 총액과 차이나는 금액은 마지막 멤버에게 더하거나 빼서 합계가 총액과 정확히 같아지게 맞춥니다. 결과 화면에 조정된 금액이 표시됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "한 달 중간에 들어온 룸메이트는 어떻게 계산하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "거주일수 칸에 그 달에 실제로 산 날짜 수를 넣고, 월 일수 기준에서 실제 월 일수나 30일 고정을 고르면 됩니다. 거주일수 비례나 계량기 분배 방식을 쓰면 거주일수만큼 가중치가 반영됩니다. 단, 균등 분배는 거주일수와 상관없이 똑같이 나눕니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "방별 계량기가 없으면 어떻게 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "전기·가스 분배 방식을 균등 또는 거주일수 비례로 바꾸면 공용 계량기 총액을 그 기준으로 나눕니다. 계량기 사용량 합계가 0이면 자동으로 균등 분배로 바꿔 계산합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "입력한 금액이나 이름이 저장되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아닙니다. 모든 계산은 이 브라우저 안에서만 처리되고 서버로 전송되지 않으며, 기기에도 저장하지 않습니다. 새로고침하면 처음 예시 값으로 돌아갑니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "통신비·구독료도 같이 넣을 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 고정비 항목에 합쳐서 입력하면 됩니다. 인터넷·관리비·구독료처럼 매달 거의 같은 금액을 한꺼번에 넣고 균등·비율·거주일수 비례 중 하나로 나누면 됩니다."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#f3f5f8; --card:#ffffff; --ink:#141c27; --muted:#58657a; --line:#dbe2ea;
+  --brand:#1d4ed8; --brand-ink:#ffffff; --brand-soft:#e4ecff;
+  --warn-bg:#fff4e5; --warn-ink:#874a00; --ok-bg:#e3f5ec; --ok-ink:#0f5d3a;
+  --shadow:0 8px 24px rgba(15,32,50,.07); --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e141c; --card:#161f2b; --ink:#e7eef6; --muted:#98a7b8; --line:#2a3747;
+    --brand:#7aa7ff; --brand-ink:#081a3d; --brand-soft:#16294f;
+    --warn-bg:#3a2a12; --warn-ink:#ffd08a; --ok-bg:#123024; --ok-ink:#8ce0b8;
+    --shadow:0 8px 24px rgba(0,0,0,.32);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65;font-size:16px}
+.wrap{max-width:780px;margin:0 auto;padding:28px 16px 64px}
+.hero h1{font-size:clamp(26px,6vw,34px);line-height:1.25;margin:0 0 10px;letter-spacing:-.02em}
+.hero .sub{margin:0;color:var(--muted);font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:18px}
+.card h2{font-size:19px;margin:0 0 12px;letter-spacing:-.01em}
+.field{margin-bottom:16px}
+.field > label, .legend{display:block;font-weight:650;font-size:14.5px;margin-bottom:6px}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+input[type=month], input[type=number], input[type=text], select{
+  width:100%;min-height:50px;padding:10px 12px;font-size:16px;font-family:inherit;
+  color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px
+}
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:600px){ .row, .row3{grid-template-columns:1fr} }
+.btn{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:650;font-size:14.5px;min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer}
+.btn:hover{border-color:var(--brand)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);width:100%;min-height:52px;font-size:16.5px;margin-top:4px}
+.btn-sm{min-height:44px;padding:0 12px;font-size:13.5px}
+.btn-del{color:var(--muted)}
+fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+.items{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.item-title{font-weight:700;font-size:14.5px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.item-title small{font-weight:500;color:var(--muted);font-size:12.5px}
+.item-row{display:grid;grid-template-columns:1fr 1.1fr;gap:10px}
+@media (max-width:600px){ .item-row{grid-template-columns:1fr} }
+.item-row label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.member{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mno{font-weight:700;font-size:14px}
+.mfields{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:8px}
+@media (max-width:640px){ .mfields{grid-template-columns:1fr 1fr} .mfields .mf-name{grid-column:1 / -1} }
+.mfields label{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.mfields input{min-height:46px;padding:8px 10px}
+.member-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+#result{margin-top:18px}
+.result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.result-head h2{margin:0;font-size:19px}
+.pill{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+@media (prefers-color-scheme: dark){ .pill{color:var(--ink)} }
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.total-card{margin-top:0;text-align:left}
+.total-label{margin:0;font-size:13.5px;color:var(--muted);font-weight:600}
+.total-num{margin:2px 0 10px;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.total-num .won{font-size:17px;font-weight:650;color:var(--muted);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--card);font-variant-numeric:tabular-nums}
+.chip b{font-weight:700}
+.mres{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--card);margin-top:10px}
+.mres-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.mres-top strong{font-size:16px}
+.mres-total{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mres-sub{font-size:13px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:12px}
+.note p{margin:0 0 6px}
+.note p:last-child{margin-bottom:0}
+.share-text{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-family:"JetBrains Mono","SFMono-Regular",Consolas,monospace;font-size:14px;line-height:1.6;margin:0 0 12px;font-variant-numeric:tabular-nums}
+.copy-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.copy-ok{font-size:13px;color:var(--ok-ink);font-weight:650}
+.prose p{margin:0 0 12px;font-size:15.5px}
+.prose h3{font-size:16.5px;margin:18px 0 6px}
+.prose ul{margin:0 0 12px;padding-left:20px}
+.prose li{margin-bottom:6px;font-size:15.5px}
+details.faq{border-bottom:1px solid var(--line);padding:2px 0}
+details.faq summary{cursor:pointer;font-weight:650;padding:13px 0;font-size:15.5px;list-style-position:outside;margin-left:14px}
+details.faq p{margin:0 0 14px;color:var(--ink);font-size:15px}
+.ad-slot{border:1.5px dashed var(--line);border-radius:14px;padding:18px 14px;text-align:center;color:var(--muted);font-size:13px;margin-top:18px;background:transparent}
+footer.foot{margin-top:26px;color:var(--muted);font-size:13px;line-height:1.7}
+footer.foot p{margin:0 0 8px}
+footer.foot a{color:var(--brand)}
+.empty{color:var(--muted);font-size:14.5px}
+@media print{ .ad-slot, .btn, .member-actions{display:none !important} body{background:#fff} .card,.mres{box-shadow:none} }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <h1>공과금 N빵 정산기</h1>
+    <p class="sub">룸메·커플·셰어하우스용 정산서 생성기. 고정비 비율, 중도 입주 일할, 방별 계량기 분배, 1원 단위 보정까지 넣어 카톡에 바로 붙일 정산 문구를 만들어 드립니다.</p>
+  </header>
+
+  <aside class="ad-slot" aria-label="광고 자리">광고 자리 (상단) · 발행 시 애드센스 코드로 교체</aside>
+
+  <section class="card" aria-labelledby="form-title">
+    <h2 id="form-title">이번 달 공과금 넣고 정산표 만들기</h2>
+    <form id="shareForm" novalidate>
+      <div class="row3">
+        <div class="field">
+          <label for="month">정산 월</label>
+          <input type="month" id="month" name="month" value="2026-12">
+        </div>
+        <div class="field">
+          <label for="dayMode">월 일수 기준</label>
+          <select id="dayMode" name="dayMode">
+            <option value="actual" selected>실제 월 일수 (예: 12월 31일)</option>
+            <option value="30">30일 고정</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rounding">1원 단위 처리</label>
+          <select id="rounding" name="rounding">
+            <option value="round" selected>반올림 (기본)</option>
+            <option value="floor">버림</option>
+            <option value="ceil">올림</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend class="legend">항목별 총액과 분배 방식</legend>
+        <div class="items">
+          <div class="item">
+            <p class="item-title"><span>고정비</span><small>인터넷·관리비·구독료 등</small></p>
+            <div class="item-row">
+              <div><label for="fixedAmount">총액 (원)</label><input type="number" id="fixedAmount" name="fixedAmount" value="45000" min="0" step="10" inputmode="numeric"></div>
+              <div><label for="fixedMethod">분배 방식</label>
+                <select id="fixedMethod" name="fixedMethod">
+                  <option value="equal" selected>균등 (똑같이)</option>
+                  <option value="ratio">비율 (방 크기·면적 등)</option>
+                  <option value="days">거주일수 비례</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="item">
+            <p class="item-title"><span>전기요금</span><small>계량기 사용량 × 거주일수로 나누기</small></p>
+            <div class="item-row">
+              <div><label for="elecAmount">총액 (원)</label><input type="number" id="elecAmount" name="elecAmount" value="52000" min="0" step="10" inputmode="numeric"></div>
+              <div><label for="elecMethod">분배 방식</label>
+                <select id="elecMethod" name="elecMethod">
+                  <option value="meter" selected>계량기 비례 (사용량 × 거주일수)</option>
+                  <option value="equal">균등 (똑같이)</option>
+                  <option value="days">거주일수 비례</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="item">
+            <p class="item-title"><span>가스요금</span><small>계량기 사용량 × 거주일수로 나누기</small></p>
+            <div class="item-row">
+              <div><label for="gasAmount">총액 (원)</label><input type="number" id="gasAmount" name="gasAmount" value="31400" min="0" step="10" inputmode="numeric"></div>
+              <div><label for="gasMethod">분배 방식</label>
+                <select id="gasMethod" name="gasMethod">
+                  <option value="meter" selected>계량기 비례 (사용량 × 거주일수)</option>
+                  <option value="equal">균등 (똑같이)</option>
+                  <option value="days">거주일수 비례</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="hint">'균등'은 거주일수와 상관없이 똑같이 나누고, '거주일수 비례'와 '계량기 비례'는 각 멤버의 거주일수를 반영합니다.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend class="legend">함께 사는 멤버</legend>
+        <div id="members" aria-live="polite"></div>
+        <div class="member-actions">
+          <button type="button" class="btn" id="addBtn">+ 멤버 추가</button>
+          <button type="button" class="btn" id="resetBtn">예시 값으로 되돌리기</button>
+        </div>
+        <p class="hint">거주일수는 그 달에 산 날짜 수(예: 중도 입주 15일), 계량기 칸은 방별 계량기 사용량(전월 지침을 뺀 이번 달 사용량)을 넣으세요. 계량기를 안 쓰는 방식이면 0으로 둬도 됩니다.</p>
+      </fieldset>
+
+      <button type="button" class="btn-primary" id="calcBtn">정산표 만들기</button>
+      <p class="hint">모든 계산은 이 브라우저 안에서만 처리돼요. 이름·금액은 서버로 전송되지도, 기기에 저장되지도 않습니다.</p>
+    </form>
+  </section>
+
+  <section id="result" aria-live="polite" aria-atomic="false"></section>
+
+  <aside class="ad-slot" aria-label="광고 자리">광고 자리 (정산 결과 아래) · 발행 시 애드센스 코드로 교체</aside>
+
+  <section class="card prose" aria-labelledby="explain-title">
+    <h2 id="explain-title">공과금 N빵, 어디서 틀어지나</h2>
+    <p>방 두 개짜리 집에 세 명이 살면 공과금 나누기가 금방 꼬입니다. 관리비는 똑같이 내도 되는데, 한 명이 15일쯤 늦게 들어왔고, 전기 계량기는 방마다 따로 붙어 있고, 가스는 공용 하나뿐인 경우가 흔합니다. 여기에 1원 단위까지 안 맞으면 카톡방에서 “누가 몇 원 더 냈지?”로 끝이 안 납니다.</p>
+    <p>이 계산기는 그 세 가지를 분리해서 다룹니다. <strong>고정비</strong>(인터넷·관리비·구독료 등)는 균등·비율·거주일수 비례 중 하나로, <strong>전기·가스</strong>는 균등·거주일수 비례·계량기 비례 중 하나로 나눕니다. 계량기 비례는 각 멤버의 (사용량 × 거주일수)를 가중치로 쓰기 때문에, 방 계량기가 120kWh인 사람과 45kWh인 사람이 같은 기간에 살았어도 사용한 만큼만 부담하게 됩니다.</p>
+
+    <h3>이 계산기가 나누는 방식</h3>
+    <ul>
+      <li><strong>고정비:</strong> 균등(1/N) · 비율(입력한 비율의 합으로 나눔) · 거주일수 비례(거주일수 합으로 나눔)</li>
+      <li><strong>전기·가스:</strong> 균등 · 거주일수 비례 · 계량기 비례(사용량 × 거주일수 가중치)</li>
+      <li><strong>월 일수 기준:</strong> 실제 월 일수(12월 31일, 2월 28·29일) 또는 30일 고정. 범위를 벗어난 거주일수는 0일~기준 일수로 자동 보정</li>
+      <li><strong>1원 단위:</strong> 항목별 반올림(또는 버림·올림) 뒤 총액과 차이나는 금액은 마지막 멤버에게 더하거나 빼서 합계가 총액과 정확히 같게 맞춤</li>
+    </ul>
+
+    <h3>분쟁을 줄이는 실전 팁</h3>
+    <ul>
+      <li>정산하기 전에 계량기 사진과 전월 지침을 같이 찍어 두면 나중에 말이 줄어듭니다.</li>
+      <li>관리비에 인터넷·수도·청소비가 포함돼 있는지 청구서 항목을 먼저 확인하고, 이중으로 넣지 않도록 하세요.</li>
+      <li>중도 입주·퇴실한 달은 “이번 달은 거주일수 비례로, 다음 달부터는 균등으로” 같은 규칙을 미리 카톡방에 남겨 두면 좋습니다.</li>
+      <li>계산 결과 문구를 그대로 보내고, 본인 몫만 보내 달라고 하는 게 받는 사람 입장에서 제일 간단합니다.</li>
+    </ul>
+    <p class="hint">이 도구는 참고용 정산 계산기입니다. 임대차 계약상 공과금·계량기 분담 기준이나 세무·법률 해석은 당사자 합의와 계약서, 관할 기관 안내를 따르세요.</p>
+  </section>
+
+  <aside class="ad-slot" aria-label="광고 자리">광고 자리 (FAQ 아래) · 발행 시 애드센스 코드로 교체</aside>
+
+  <section class="card" aria-labelledby="faq-title">
+    <h2 id="faq-title">자주 묻는 질문</h2>
+    <details class="faq">
+      <summary>1원 단위가 안 맞을 때는 어떻게 처리되나요?</summary>
+      <p>항목별로 반올림(또는 선택한 버림·올림)한 뒤 총액과 차이나는 금액은 마지막 멤버에게 더하거나 빼서 합계가 총액과 정확히 같아지게 맞춥니다. 결과 화면에 조정된 금액이 표시됩니다.</p>
+    </details>
+    <details class="faq">
+      <summary>한 달 중간에 들어온 룸메이트는 어떻게 계산하나요?</summary>
+      <p>거주일수 칸에 그 달에 실제로 산 날짜 수를 넣고, 월 일수 기준에서 실제 월 일수나 30일 고정을 고르면 됩니다. 거주일수 비례나 계량기 분배 방식을 쓰면 거주일수만큼 가중치가 반영됩니다. 단, 균등 분배는 거주일수와 상관없이 똑같이 나눕니다.</p>
+    </details>
+    <details class="faq">
+      <summary>방별 계량기가 없으면 어떻게 하나요?</summary>
+      <p>전기·가스 분배 방식을 균등 또는 거주일수 비례로 바꾸면 공용 계량기 총액을 그 기준으로 나눕니다. 계량기 사용량 합계가 0이면 자동으로 균등 분배로 바꿔 계산합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>입력한 금액이나 이름이 저장되나요?</summary>
+      <p>아닙니다. 모든 계산은 이 브라우저 안에서만 처리되고 서버로 전송되지 않으며, 기기에도 저장하지 않습니다. 새로고침하면 처음 예시 값으로 돌아갑니다.</p>
+    </details>
+    <details class="faq">
+      <summary>통신비·구독료도 같이 넣을 수 있나요?</summary>
+      <p>네. 고정비 항목에 합쳐서 입력하면 됩니다. 인터넷·관리비·구독료처럼 매달 거의 같은 금액을 한꺼번에 넣고 균등·비율·거주일수 비례 중 하나로 나누면 됩니다.</p>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <p><a href="../">← 나이트랩 웹 툴 허브</a></p>
+    <p><strong>참고용 안내:</strong> 이 계산기는 입력한 총액과 거주일수·계량기 사용량을 바탕으로 분담액을 계산하는 간이 도구입니다. 실제 청구서의 요금 체계(누진제·계절별 요금제·복지 할인 등)를 반영하지 않으므로, 정산 전 실제 청구 금액과 항목을 꼭 대조해 주세요.</p>
+    <p>입력한 이름과 금액은 이 브라우저 밖으로 나가지 않습니다. · 개인정보처리방침: <a href="[발행 후 개인정보처리방침 URL로 교체]">개인정보처리방침</a></p>
+  </footer>
+</main>
+
+<noscript><p style="text-align:center">이 계산기는 자바스크립트가 켜져 있어야 동작합니다.</p></noscript>
+
+<script>
+/* ==== CALC-CORE-START ==== */
+var ITEM_LABELS = { fixed: '고정비', elec: '전기요금', gas: '가스요금' };
+var METHOD_LABELS = { equal: '균등', ratio: '비율', days: '거주일수 비례', meter: '계량기 비례' };
+
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+function parseYearMonth(ym){
+  var m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+  if (!m) return null;
+  var y = Number(m[1]), mo = Number(m[2]);
+  if (mo < 1 || mo > 12) return null;
+  return { y: y, m: mo };
+}
+function daysInMonth(ym){
+  var p = parseYearMonth(ym);
+  if (!p) return 31;
+  return new Date(Date.UTC(p.y, p.m, 0)).getUTCDate();
+}
+function roundShare(raw, mode){
+  if (mode === 'floor') return Math.floor(raw + 1e-9);
+  if (mode === 'ceil') return Math.ceil(raw - 1e-9);
+  return Math.round(raw + 1e-9);
+}
+function fmtWon(n){
+  var v = Math.round(Number(n) || 0);
+  var neg = v < 0;
+  var s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + s;
+}
+
+function compute(input){
+  input = input || {};
+  var warnings = [];
+  var month = parseYearMonth(input.month) ? input.month : '2026-12';
+  var base = daysInMonth(month);
+  var dayMode = input.dayMode === '30' ? '30' : 'actual';
+  var dayCap = dayMode === '30' ? 30 : base;
+  var rounding = (input.rounding === 'floor' || input.rounding === 'ceil') ? input.rounding : 'round';
+  var ms = Array.isArray(input.members) ? input.members : [];
+  var n = ms.length;
+
+  if (n === 0){
+    return { empty: true, month: month, daysBase: base, dayCap: dayCap, warnings: ['멤버를 1명 이상 넣어 주세요.'], perMember: [], items: {}, totals: { total: 0 }, match: true, adjusted: false, adjustNotes: [], text: '' };
+  }
+
+  if (n === 1) warnings.push('멤버가 1명이라 전액 1인 부담으로 계산했어요.');
+
+  var norm = [];
+  var rawZeroDays = false;
+  for (var i = 0; i < n; i++){
+    var m = ms[i] || {};
+    var rawDays = Number(m.days);
+    if (!isFinite(rawDays)) rawDays = dayCap;
+    var d = rawDays;
+    if (d < 0){ d = 0; warnings.push('멤버 ' + (i + 1) + '의 거주일수가 음수라 0일로 처리했어요.'); }
+    if (d > dayCap){ d = dayCap; warnings.push('멤버 ' + (i + 1) + '의 거주일수가 기준(' + dayCap + '일)을 넘어 ' + dayCap + '일로 맞췄어요.'); }
+    if (rawDays === 0) rawZeroDays = true;
+
+    var rawRatio = Number(m.ratio);
+    if (!isFinite(rawRatio)) rawRatio = 0;
+    if (rawRatio < 0){ warnings.push('멤버 ' + (i + 1) + '의 고정비 비율이 음수라 0으로 처리했어요.'); rawRatio = 0; }
+
+    var rawElec = Number(m.elecMeter);
+    if (!isFinite(rawElec)) rawElec = 0;
+    var rawGas = Number(m.gasMeter);
+    if (!isFinite(rawGas)) rawGas = 0;
+    if (rawElec < 0 || rawGas < 0){
+      warnings.push('멤버 ' + (i + 1) + '의 계량기 사용량이 음수라 0으로 처리했어요(전월 지침이 더 큰지 확인해 보세요).');
+      if (rawElec < 0) rawElec = 0;
+      if (rawGas < 0) rawGas = 0;
+    }
+
+    var nm = String(m.name == null ? '' : m.name).trim();
+    if (!nm) nm = '멤버 ' + (i + 1);
+
+    norm.push({ name: nm, days: d, ratio: rawRatio, elecMeter: rawElec, gasMeter: rawGas });
+  }
+  if (rawZeroDays) warnings.push('거주일수가 0일인 멤버는 거주일수 비례·계량기 분배 항목이 0원으로 계산돼요.');
+
+  // 이름 중복 구분: 홍길동, 홍길동 (2), 홍길동 (3)
+  var nameSeen = {};
+  for (var k = 0; k < n; k++){
+    var baseName = norm[k].name;
+    if (Object.prototype.hasOwnProperty.call(nameSeen, baseName)){
+      nameSeen[baseName] += 1;
+      norm[k].name = baseName + ' (' + (nameSeen[baseName] + 1) + ')';
+    } else {
+      nameSeen[baseName] = 0;
+    }
+  }
+
+  var adjustNotes = [];
+
+  function computeItem(key){
+    var cfg = input[key] || {};
+    var amtRaw = Number(cfg.amount);
+    if (!isFinite(amtRaw)) amtRaw = 0;
+    if (amtRaw < 0){ warnings.push(ITEM_LABELS[key] + ' 금액이 음수라 0원으로 처리했어요.'); }
+    var amount = Math.round(Math.max(0, amtRaw));
+    var method = cfg.method || 'equal';
+    if (!METHOD_LABELS[method]) method = 'equal';
+
+    var w = new Array(n);
+    var wsum = 0;
+    var j;
+    if (method === 'ratio'){
+      for (j = 0; j < n; j++){ w[j] = norm[j].ratio; wsum += w[j]; }
+      if (wsum <= 0){
+        warnings.push(ITEM_LABELS[key] + ' 비율 합계가 0이라 균등 분배로 계산했어요.');
+        method = 'equal';
+      }
+    } else if (method === 'days'){
+      for (j = 0; j < n; j++){ w[j] = norm[j].days; wsum += w[j]; }
+      if (wsum <= 0){
+        warnings.push(ITEM_LABELS[key] + ' 거주일수 합계가 0이라 균등 분배로 계산했어요.');
+        method = 'equal';
+      }
+    } else if (method === 'meter'){
+      var field = key === 'gas' ? 'gasMeter' : 'elecMeter';
+      for (j = 0; j < n; j++){ w[j] = norm[j][field] * norm[j].days; wsum += w[j]; }
+      if (wsum <= 0){
+        warnings.push(ITEM_LABELS[key] + ' 계량기 사용량 합계가 0이라 균등 분배로 계산했어요.');
+        method = 'equal';
+      }
+    } else {
+      method = 'equal';
+    }
+
+    if (method === 'equal'){
+      wsum = 0;
+      for (j = 0; j < n; j++){ w[j] = 1; wsum += 1; }
+    }
+
+    var shares = new Array(n);
+    var allocated = 0;
+    for (j = 0; j < n; j++){
+      var raw = amount === 0 ? 0 : (amount * w[j]) / wsum;
+      shares[j] = roundShare(raw, rounding);
+      allocated += shares[j];
+    }
+    var diff = amount - allocated;
+    shares[n - 1] += diff;
+
+    if (diff !== 0){
+      adjustNotes.push(ITEM_LABELS[key] + ' ' + (diff > 0 ? '+' : '') + fmtWon(diff) + '원 → 마지막 멤버(' + norm[n - 1].name + ')');
+    }
+    return { amount: amount, method: method, methodLabel: METHOD_LABELS[method], shares: shares, diff: diff };
+  }
+
+  var items = {
+    fixed: computeItem('fixed'),
+    elec: computeItem('elec'),
+    gas: computeItem('gas')
+  };
+
+  var perMember = [];
+  var sumTotals = 0;
+  for (var p = 0; p < n; p++){
+    var f = items.fixed.shares[p], e = items.elec.shares[p], g = items.gas.shares[p];
+    var tot = f + e + g;
+    sumTotals += tot;
+    perMember.push({ name: norm[p].name, days: norm[p].days, fixed: f, elec: e, gas: g, total: tot });
+  }
+
+  var totalAmount = items.fixed.amount + items.elec.amount + items.gas.amount;
+  var match = (sumTotals === totalAmount) &&
+              (items.fixed.shares.reduce(function(a, b){ return a + b; }, 0) === items.fixed.amount) &&
+              (items.elec.shares.reduce(function(a, b){ return a + b; }, 0) === items.elec.amount) &&
+              (items.gas.shares.reduce(function(a, b){ return a + b; }, 0) === items.gas.amount);
+
+  if (totalAmount === 0) warnings.push('총액이 0원이라 정산할 금액이 없어요.');
+
+  var result = {
+    empty: false,
+    month: month,
+    daysBase: base,
+    dayCap: dayCap,
+    dayMode: dayMode,
+    rounding: rounding,
+    warnings: warnings,
+    items: items,
+    perMember: perMember,
+    totals: { fixed: items.fixed.amount, elec: items.elec.amount, gas: items.gas.amount, total: totalAmount },
+    match: match,
+    adjusted: adjustNotes.length > 0,
+    adjustNotes: adjustNotes,
+    text: ''
+  };
+  result.text = makeShareText(result);
+  return result;
+}
+
+function makeShareText(r){
+  if (!r || r.empty) return '';
+  var lines = [];
+  lines.push(r.month + ' 공과금 정산 (총 ' + fmtWon(r.totals.total) + '원)');
+  lines.push('');
+  for (var i = 0; i < r.perMember.length; i++){
+    var p = r.perMember[i];
+    lines.push('· ' + p.name + ': ' + fmtWon(p.total) + '원 (고정 ' + fmtWon(p.fixed) + ' · 전기 ' + fmtWon(p.elec) + ' · 가스 ' + fmtWon(p.gas) + ')');
+  }
+  lines.push('');
+  lines.push('항목: 고정비 ' + fmtWon(r.items.fixed.amount) + ' / 전기 ' + fmtWon(r.items.elec.amount) + ' / 가스 ' + fmtWon(r.items.gas.amount));
+  if (r.adjusted) lines.push('(1원 단위 차액은 마지막 멤버에게 조정했어요)');
+  return lines.join('\n');
+}
+/* ==== CALC-CORE-END ==== */
+
+(function(){
+  var EXAMPLE = function(){
+    return {
+      month: '2026-12',
+      dayMode: 'actual',
+      rounding: 'round',
+      fixed: { amount: 45000, method: 'equal' },
+      elec: { amount: 52000, method: 'meter' },
+      gas: { amount: 31400, method: 'meter' },
+      members: [
+        { name: '나', days: 31, ratio: 1, elecMeter: 120, gasMeter: 40 },
+        { name: '룸메', days: 31, ratio: 1, elecMeter: 90, gasMeter: 30 },
+        { name: '중도 입주', days: 15, ratio: 1, elecMeter: 45, gasMeter: 15 }
+      ]
+    };
+  };
+  var state = EXAMPLE();
+  var timer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function numVal(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+
+  function buildMembers(){
+    var host = $('members');
+    var html = '';
+    state.members.forEach(function(m, idx){
+      html += '<div class="member">' +
+        '<div class="mhead"><span class="mno">멤버 ' + (idx + 1) + '</span>' +
+        '<button type="button" class="btn btn-sm btn-del" data-del="' + idx + '" aria-label="멤버 ' + (idx + 1) + ' 삭제">삭제</button></div>' +
+        '<div class="mfields">' +
+          '<label class="mf-name">이름<input type="text" data-i="' + idx + '" data-k="name" value="' + esc(m.name) + '" maxlength="20" placeholder="이름 (비우면 멤버 ' + (idx + 1) + ')"></label>' +
+          '<label>거주일수<input type="number" data-i="' + idx + '" data-k="days" value="' + esc(m.days) + '" min="0" step="1" inputmode="numeric"></label>' +
+          '<label>고정비 비율<input type="number" data-i="' + idx + '" data-k="ratio" value="' + esc(m.ratio) + '" min="0" step="1" inputmode="numeric"></label>' +
+          '<label>전기 계량기<input type="number" data-i="' + idx + '" data-k="elecMeter" value="' + esc(m.elecMeter) + '" min="0" step="1" inputmode="numeric"></label>' +
+          '<label>가스 계량기<input type="number" data-i="' + idx + '" data-k="gasMeter" value="' + esc(m.gasMeter) + '" min="0" step="1" inputmode="numeric"></label>' +
+        '</div>' +
+      '</div>';
+    });
+    host.innerHTML = html;
+  }
+
+  function syncControls(){
+    $('month').value = state.month;
+    $('dayMode').value = state.dayMode;
+    $('rounding').value = state.rounding;
+    $('fixedAmount').value = state.fixed.amount;
+    $('fixedMethod').value = state.fixed.method;
+    $('elecAmount').value = state.elec.amount;
+    $('elecMethod').value = state.elec.method;
+    $('gasAmount').value = state.gas.amount;
+    $('gasMethod').value = state.gas.method;
+  }
+
+  function readTop(){
+    state.month = $('month').value || '2026-12';
+    state.dayMode = $('dayMode').value === '30' ? '30' : 'actual';
+    state.rounding = $('rounding').value;
+    state.fixed.amount = numVal($('fixedAmount').value);
+    state.fixed.method = $('fixedMethod').value;
+    state.elec.amount = numVal($('elecAmount').value);
+    state.elec.method = $('elecMethod').value;
+    state.gas.amount = numVal($('gasAmount').value);
+    state.gas.method = $('gasMethod').value;
+  }
+
+  function scheduleRender(){
+    clearTimeout(timer);
+    timer = setTimeout(render, 220);
+  }
+
+  function chip(label, item){
+    return '<span class="chip">' + label + ' <b>' + fmtWon(item.amount) + '원</b> · ' + esc(item.methodLabel) + '</span>';
+  }
+
+  function render(){
+    readTop();
+    var r = compute({
+      month: state.month, dayMode: state.dayMode, rounding: state.rounding,
+      fixed: { amount: state.fixed.amount, method: state.fixed.method },
+      elec: { amount: state.elec.amount, method: state.elec.method },
+      gas: { amount: state.gas.amount, method: state.gas.method },
+      members: state.members
+    });
+    var el = $('result');
+    if (r.empty){
+      el.innerHTML = '<div class="card"><p class="empty">' + esc(r.warnings[0]) + '</p></div>';
+      return;
+    }
+    var html = '';
+    html += '<div class="result-head"><h2>이번 달 정산 결과</h2>' +
+            '<span class="pill ' + (r.match ? 'ok' : 'warn') + '">' + (r.match ? (r.adjusted ? '✓ 합계 일치 (1원 보정 포함)' : '✓ 합계 일치') : '⚠ 합계 확인 필요') + '</span></div>';
+    html += '<div class="card total-card">' +
+            '<p class="total-label">' + esc(r.month) + ' 공과금 총액</p>' +
+            '<p class="total-num">' + fmtWon(r.totals.total) + '<span class="won">원</span></p>' +
+            '<div class="chips">' + chip('고정비', r.items.fixed) + chip('전기', r.items.elec) + chip('가스', r.items.gas) + '</div>' +
+            '</div>';
+
+    r.perMember.forEach(function(p){
+      html += '<div class="mres">' +
+        '<div class="mres-top"><strong>' + esc(p.name) + '</strong><span class="mres-total">' + fmtWon(p.total) + '원</span></div>' +
+        '<div class="mres-sub">고정비 ' + fmtWon(p.fixed) + ' · 전기 ' + fmtWon(p.elec) + ' · 가스 ' + fmtWon(p.gas) + ' · 거주 ' + p.days + '일</div>' +
+        '</div>';
+    });
+
+    if (r.adjustNotes.length){
+      html += '<div class="note"><p><strong>1원 단위 보정 내역</strong></p>';
+      r.adjustNotes.forEach(function(t){ html += '<p>· ' + esc(t) + '</p>'; });
+      html += '</div>';
+    }
+    if (r.warnings.length){
+      html += '<div class="note"><p><strong>확인해 주세요</strong></p>';
+      r.warnings.forEach(function(w){ html += '<p>· ' + esc(w) + '</p>'; });
+      html += '</div>';
+    }
+
+    html += '<div class="card share">' +
+            '<h2>카톡에 붙일 정산 문구</h2>' +
+            '<pre id="shareText" class="share-text">' + esc(r.text) + '</pre>' +
+            '<div class="copy-row">' +
+              '<button type="button" class="btn" id="copyBtn">정산 문구 복사</button>' +
+              '<span class="copy-ok" id="copyMsg" role="status"></span>' +
+            '</div>' +
+            '<p class="hint">복사한 문구를 카톡방에 붙여 넣고, 각자 본인 몫만 보내면 됩니다.</p>' +
+            '</div>';
+
+    el.innerHTML = html;
+
+    var copyBtn = $('copyBtn');
+    if (copyBtn){
+      copyBtn.addEventListener('click', function(){
+        var text = r.text;
+        var msg = $('copyMsg');
+        function done(ok){
+          if (msg) msg.textContent = ok ? '복사됨!' : '복사에 실패했어요. 위 문구를 길게 눌러 복사해 주세요.';
+          copyBtn.textContent = ok ? '복사됨!' : '정산 문구 복사';
+          setTimeout(function(){ copyBtn.textContent = '정산 문구 복사'; if (msg) msg.textContent = ''; }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+        } else {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            var ok = document.execCommand('copy'); document.body.removeChild(ta); done(ok);
+          } catch(e){ done(false); }
+        }
+      });
+    }
+  }
+
+  $('month').addEventListener('change', render);
+  $('dayMode').addEventListener('change', render);
+  $('rounding').addEventListener('change', render);
+  $('fixedAmount').addEventListener('input', scheduleRender);
+  $('elecAmount').addEventListener('input', scheduleRender);
+  $('gasAmount').addEventListener('input', scheduleRender);
+  $('fixedMethod').addEventListener('change', render);
+  $('elecMethod').addEventListener('change', render);
+  $('gasMethod').addEventListener('change', render);
+  $('calcBtn').addEventListener('click', function(){ render(); var res = $('result'); if (res && res.scrollIntoView) res.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+  $('addBtn').addEventListener('click', function(){
+    var base = state.dayMode === '30' ? 30 : daysInMonth(state.month);
+    state.members.push({ name: '', days: base, ratio: 1, elecMeter: 0, gasMeter: 0 });
+    buildMembers(); render();
+  });
+  $('resetBtn').addEventListener('click', function(){
+    state = EXAMPLE();
+    syncControls(); buildMembers(); render();
+  });
+
+  $('members').addEventListener('input', function(e){
+    var t = e.target;
+    if (!t || !t.dataset || t.dataset.i === undefined) return;
+    var idx = Number(t.dataset.i), k = t.dataset.k;
+    if (!state.members[idx]) return;
+    if (k === 'name') state.members[idx].name = t.value;
+    else state.members[idx][k] = t.value === '' ? 0 : numVal(t.value);
+    scheduleRender();
+  });
+  $('members').addEventListener('click', function(e){
+    var t = e.target;
+    var btn = t && t.closest ? t.closest('[data-del]') : null;
+    if (!btn) return;
+    var idx = Number(btn.getAttribute('data-del'));
+    state.members.splice(idx, 1);
+    buildMembers(); render();
+  });
+
+  syncControls();
+  buildMembers();
+  render();
+})();
+</script>
+</body>
+</html>

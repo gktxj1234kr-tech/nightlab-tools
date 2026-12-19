@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나이트랩 웹 툴 허브 — 연차 계산기·공과금 N빵 정산기</title>
+<meta name="description" content="직장인과 자취생을 위한 무료 단일 페이지 계산기 모음. 연차 발생·소멸일 비교와 1원 단위 공과금 N빵 정산을 브라우저에서 바로 처리합니다.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:title" content="나이트랩 웹 툴 허브 — 연차 계산기·공과금 N빵 정산기">
+<meta property="og:description" content="회원가입도 추적 스크립트도 없이, 연차와 공과금 정산만 가볍게 여는 무료 계산기 도구함.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://gktxj1234kr-tech.github.io/nightlab-tools/">
+<meta property="og:url" content="https://gktxj1234kr-tech.github.io/nightlab-tools/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%2338bdf8' font-family='sans-serif' font-weight='700'%3E%E2%9A%99%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "나이트랩 웹 툴 허브",
+  "description": "직장인과 자취생을 위한 무료 단일 페이지 계산기 모음. 연차 발생·소멸일 비교와 1원 단위 공과금 N빵 정산을 브라우저에서 바로 처리합니다.",
+  "url": "https://gktxj1234kr-tech.github.io/nightlab-tools/",
+  "hasPart": [
+    {
+      "@type": "WebApplication",
+      "name": "연차 발생일·소멸일 계산기",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (Web)",
+      "description": "입사일 기준과 회계연도(1월 1일) 기준 연차를 나란히 비교해 잔여 연차·소멸일·퇴사 정산 차이를 보여 줍니다.",
+      "url": "https://gktxj1234kr-tech.github.io/nightlab-tools/annual-leave/"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "공과금 N빵 정산기",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any (Web)",
+      "description": "고정비 비율·중도 입주 일할·계량기 가중치를 반영하고 1원 단위를 맞춘 카톡용 정산 문구를 만들어 줍니다.",
+      "url": "https://gktxj1234kr-tech.github.io/nightlab-tools/utility-split/"
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel:#121b2e;
+    --panel-2:#16213a;
+    --line:#22304d;
+    --text:#e6edf8;
+    --muted:#9fb0ca;
+    --accent:#38bdf8;
+    --accent-2:#2dd4bf;
+    --accent-ink:#052033;
+    --focus:#7dd3fc;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f5f7fb;
+      --panel:#ffffff;
+      --panel-2:#eef4fb;
+      --line:#d7e0ee;
+      --text:#142033;
+      --muted:#4c5d78;
+      --accent:#0b74c4;
+      --accent-2:#0f766e;
+      --accent-ink:#ffffff;
+      --focus:#0b74c4;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:20px 0 0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;font-size:1.05rem;color:var(--text);text-decoration:none}
+  .brand .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:var(--accent-ink);font-weight:900}
+  nav{display:flex;gap:18px;flex-wrap:wrap}
+  nav a{color:var(--muted);text-decoration:none;font-size:.95rem;padding:6px 2px}
+  nav a:hover,nav a:focus-visible{color:var(--text);text-decoration:underline;text-underline-offset:4px}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+
+  .hero{padding:64px 0 28px}
+  .hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.2;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+  .hero p{margin:0;color:var(--muted);font-size:clamp(1rem,2.2vw,1.15rem);max-width:44rem}
+  .hero .accent{color:var(--accent)}
+
+  .tools{display:grid;grid-template-columns:1fr;gap:18px;padding:22px 0 8px}
+  @media (min-width:760px){ .tools{grid-template-columns:1fr 1fr;gap:22px} }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:26px 24px 24px;
+    display:flex;flex-direction:column;gap:14px;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .card:hover{border-color:var(--accent)}
+  .card .num{font-variant-numeric:tabular-nums;font-size:.82rem;font-weight:800;color:var(--accent);letter-spacing:.08em}
+  .card h2{font-size:1.4rem;margin:0;letter-spacing:-.02em;line-height:1.3}
+  .card p.desc{margin:0;color:var(--muted);font-size:1rem}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px;padding:0;list-style:none}
+  .tags li{font-size:.82rem;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;white-space:nowrap}
+  .cta{
+    margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:12px 18px;border-radius:12px;
+    background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none;font-size:1.02rem;
+    transition:filter .15s ease;
+  }
+  .cta:hover{filter:brightness(1.08)}
+  .cta .arrow{font-weight:700}
+
+  section.info{padding:34px 0 8px}
+  section.info h2{font-size:1.2rem;margin:0 0 10px;letter-spacing:-.01em}
+  section.info p{margin:0 0 10px;color:var(--muted)}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px;padding:0;list-style:none}
+  .facts li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .facts strong{display:block;font-size:.98rem;margin-bottom:2px}
+  .facts span{color:var(--muted);font-size:.9rem}
+
+  footer{margin-top:40px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.9rem}
+  footer p{margin:0 0 10px}
+  footer a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:14px}
+  .placeholder{opacity:.92}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <a class="brand" href="./" aria-label="나이트랩 웹 툴 허브 홈">
+        <span class="mark" aria-hidden="true">계</span>
+        <span>나이트랩 웹 툴</span>
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="#tools">도구</a>
+        <a href="#guide">이용 안내</a>
+        <a href="https://homeenglog.blogspot.com" rel="noopener">살림엔지니어</a>
+        <a href="https://nightdevlab.blogspot.com" rel="noopener">야간개발실</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">자주 쓰는 계산만<br>딱 꺼내 쓰는 <span class="accent">도구함</span></h1>
+      <p>회원가입도 추적 스크립트도 없이, 연차랑 공과금 정산할 때만 가볍게 여는 페이지.</p>
+    </section>
+
+    <section id="tools" class="tools" aria-label="무료 계산기 도구">
+      <article class="card">
+        <span class="num">TOOL 01</span>
+        <h2>연차 발생일·소멸일 계산기</h2>
+        <p class="desc">입사일 기준과 1월 1일 회계연도 기준 연차를 나란히 대조해 퇴사 전 차이를 확인한다.</p>
+        <ul class="tags">
+          <li>입사일·회계연도 비교</li>
+          <li>소멸일 타임라인</li>
+          <li>반차 0.5일 반영</li>
+        </ul>
+        <!-- 배포 시 annual-leave/index.html (현재 web-tool-mvp/index.html) 복사 -->
+        <a class="cta" href="./annual-leave/">연차 계산 열기 <span class="arrow" aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="card">
+        <span class="num">TOOL 02</span>
+        <h2>공과금 N빵 정산기</h2>
+        <p class="desc">고정비 비율, 중도 입주 일할, 계량기 가중치를 넣고 1원 단위를 맞춘 카톡 정산 문구를 만든다.</p>
+        <ul class="tags">
+          <li>중도 입주 일할</li>
+          <li>1원 합계 보정</li>
+          <li>카톡 복붙 출력</li>
+        </ul>
+        <!-- 배포 시 utility-split/index.html (현재 web-tool-2/index.html) 복사 -->
+        <a class="cta" href="./utility-split/">정산서 만들기 <span class="arrow" aria-hidden="true">→</span></a>
+      </article>
+    </section>
+
+    <section id="guide" class="info" aria-labelledby="guide-title">
+      <h2 id="guide-title">이용 안내</h2>
+      <p>계산에 넣은 날짜·금액·멤버 이름은 브라우저 안에서만 돌고 외부 서버로 보내지 않는다. 다크모드와 오프라인 구동을 기본으로 두었으니 북마크해 두고 필요할 때만 쓰면 된다.</p>
+      <ul class="facts">
+        <li><strong>입력값 서버 전송 없음</strong><span>모든 계산은 열려 있는 브라우저 안에서 끝난다.</span></li>
+        <li><strong>광고·추적 스크립트 없음</strong><span>현재 페이지에는 어떤 분석 도구도 붙어 있지 않다.</span></li>
+        <li><strong>휴대폰 화면 우선</strong><span>한 손으로 입력하고 결과를 바로 확인하도록 만들었다.</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>본 허브의 계산기는 참고용 간이 도구이며 법적·세무적 자문이 아닙니다. 실제 연차와 공과금 분담은 근로기준법, 취업규칙, 임대차 계약서 및 고지서를 따릅니다.</p>
+    <p class="field-note">운영: 엔지니어 준 · <a href="https://homeenglog.blogspot.com" rel="noopener">살림엔지니어</a> · <a href="https://nightdevlab.blogspot.com" rel="noopener">야간개발실</a></p>
+    <p class="foot-links placeholder">
+      <a href="[발행 후 개인정보처리방침 URL]">개인정보처리방침</a>
+      <a href="[발행 후 면책조항 URL]">면책조항</a>
+      <span>시행일 2026-12-19</span>
+    </p>
+  </footer>
+</div>
+</body>
+</html>
