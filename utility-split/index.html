@@ -142,6 +142,10 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
 .share-text{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-family:"JetBrains Mono","SFMono-Regular",Consolas,monospace;font-size:14px;line-height:1.6;margin:0 0 12px;font-variant-numeric:tabular-nums}
 .copy-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .copy-ok{font-size:13px;color:var(--ok-ink);font-weight:650}
+.guide-desc{margin:0 0 12px;font-size:14.5px;color:var(--muted)}
+.guide-links{display:flex;flex-wrap:wrap;gap:10px}
+.guide-link{display:inline-flex;align-items:center;max-width:100%;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--brand);font-weight:650;font-size:14px;line-height:1.35;text-decoration:none}
+.guide-link:hover{border-color:var(--brand)}
 .prose p{margin:0 0 12px;font-size:15.5px}
 .prose h3{font-size:16.5px;margin:18px 0 6px}
 .prose ul{margin:0 0 12px;padding-left:20px}
@@ -254,6 +258,15 @@ footer.foot a{color:var(--brand)}
   </section>
 
   <section id="result" aria-live="polite" aria-atomic="false"></section>
+
+  <section class="card guide-card" aria-labelledby="guide-title">
+    <h2 id="guide-title">공과금 정산, 더 알아보기</h2>
+    <p class="guide-desc">1월 고지서가 커지는 이유와 생활비 절약 팁은 블로그 <strong>살림엔지니어</strong>에 정리해 두었어요.</p>
+    <div class="guide-links">
+      <a class="guide-link" href="https://homeenglog.blogspot.com/2026/12/jan-2027-utility-bills-why-higher.html">전기·가스요금 동결인데 1월 고지서가 커지는 이유 3가지</a>
+      <a class="guide-link" href="https://homeenglog.blogspot.com/">살림엔지니어 블로그 홈</a>
+    </div>
+  </section>
 
   <aside class="ad-slot" aria-label="광고 자리">광고 자리 (정산 결과 아래) · 발행 시 애드센스 코드로 교체</aside>
 
@@ -664,16 +677,31 @@ function makeShareText(r){
         function done(ok){
           if (msg) msg.textContent = ok ? '복사됨!' : '복사에 실패했어요. 위 문구를 길게 눌러 복사해 주세요.';
           copyBtn.textContent = ok ? '복사됨!' : '정산 문구 복사';
-          setTimeout(function(){ copyBtn.textContent = '정산 문구 복사'; if (msg) msg.textContent = ''; }, 1800);
+          setTimeout(function(){ copyBtn.textContent = '정산 문구 복사'; if (msg) msg.textContent = ''; }, 2000);
+        }
+        function legacyCopy(){
+          var ok = false;
+          var ta = document.createElement('textarea');
+          try {
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.left = '-9999px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            ok = document.execCommand('copy');
+          } catch(e){ ok = false; }
+          if (ta.parentNode) ta.parentNode.removeChild(ta);
+          done(ok);
         }
         if (navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+          navigator.clipboard.writeText(text).then(function(){ done(true); }, legacyCopy);
         } else {
-          try {
-            var ta = document.createElement('textarea');
-            ta.value = text; document.body.appendChild(ta); ta.select();
-            var ok = document.execCommand('copy'); document.body.removeChild(ta); done(ok);
-          } catch(e){ done(false); }
+          legacyCopy();
         }
       });
     }
